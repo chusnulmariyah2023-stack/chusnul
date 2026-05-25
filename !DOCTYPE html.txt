@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aku Bisa Mandiri - Toilet Training Interaktif</title>
+    <!-- Tailwind CSS untuk styling cepat dan modern -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font khusus yang ramah keterbacaan anak-anak -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome untuk ikon visual yang jelas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #fcfaf2; /* Off-white pastel hangat */
+            user-select: none; /* Mencegah seleksi teks tak sengaja oleh anak */
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Lexend', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c5e1a5;
+            border-radius: 10px;
+        }
+        
+        /* EFEK APRESIASI BARU (Balon, Kincir Angin, dan Emoji) */
+        @keyframes floatUpWithRotate {
+            0% { transform: translateY(100vh) rotate(0deg) scale(0.6); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(360deg) scale(1.3); opacity: 0; }
+        }
+        .reward-element {
+            position: absolute;
+            bottom: -150px;
+            animation: floatUpWithRotate 6s ease-in-out infinite;
+            z-index: 50;
+        }
+
+        /* Putaran Lembut Kincir Angin Kertas */
+        @keyframes spinPinwheel {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .pinwheel-spin {
+            animation: spinPinwheel 3.5s linear infinite;
+            transform-origin: 50px 50px;
+        }
+
+        /* ANIMASI SENSORIK RAMAH ANAK */
+        /* Detak lambat untuk perut mules */
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.25); opacity: 0.8; }
+        }
+        .tummy-pulse {
+            animation: gentlePulse 2.5s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        /* Nafas lembut anak saat tenang */
+        @keyframes gentleBreathing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .kid-breath {
+            animation: gentleBreathing 3s ease-in-out infinite;
+        }
+
+        /* Ayunan kepala menggemaskan */
+        @keyframes headSway {
+            0%, 100% { transform: rotate(-1deg); }
+            50% { transform: rotate(1deg); }
+        }
+        .kid-head {
+            animation: headSway 4s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        /* Kerlip lampu lembut */
+        @keyframes softGlow {
+            0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.5)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 20px rgba(253, 224, 71, 0.8)); }
+        }
+        .lamp-glow {
+            animation: softGlow 2s ease-in-out infinite;
+        }
+
+        /* Gelembung sabun melayang */
+        @keyframes bubbleFloat {
+            0% { transform: translateY(10px) translateX(0) scale(0.8); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-30px) translateX(5px) scale(1.1); opacity: 0; }
+        }
+        .bubble-1 { animation: bubbleFloat 3s infinite ease-in-out; }
+        .bubble-2 { animation: bubbleFloat 2.5s infinite ease-in-out 0.8s; }
+        .bubble-3 { animation: bubbleFloat 3.5s infinite ease-in-out 1.5s; }
+
+        /* Goyangan pelan saat salah pilih (low sensory feedback) */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .error-shake {
+            animation: gentleShake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-gray-800 pb-16">
+
+    <!-- REWARD LAYER (Elemen kejutan saat jawaban benar atau menang game) -->
+    <div id="reward-overlay" class="fixed inset-0 pointer-events-none z-50 overflow-hidden hidden">
+        <!-- Balon, Kincir Angin, dan Emoji akan di-generate oleh JS di sini -->
+    </div>
+
+    <!-- HEADER / NAVIGATION UTAMA -->
+    <header class="bg-[#00796b] text-white p-4 shadow-md sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🚽</span>
+                <div>
+                    <h1 class="font-bold text-lg md:text-xl">Aku Bisa Mandiri!</h1>
+                    <p class="text-xs text-teal-100">Fase A - Toilet Training Interaktif</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('storybook')" id="btn-storybook" class="nav-btn bg-teal-800 px-4 py-2 rounded-full font-semibold text-sm transition-all shadow-inner">
+                    📖 Cerita
+                </button>
+                <button onclick="switchTab('games')" id="btn-games" class="nav-btn hover:bg-teal-800 px-4 py-2 rounded-full font-semibold text-sm transition-all">
+                    🎮 Main Game
+                </button>
+                <button onclick="switchTab('ai')" id="btn-ai" class="nav-btn hover:bg-teal-800 px-4 py-2 rounded-full font-semibold text-sm transition-all text-yellow-300">
+                    ✨ Fitur AI
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6 mb-12">
+
+        <!-- TAB 1: STORYBOOK & VIDEO MODELING -->
+        <div id="tab-storybook" class="tab-content block">
+            <!-- Informasi Panduan Orang Tua -->
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mb-6">
+                <div class="flex gap-3">
+                    <span class="text-2xl text-amber-600">💡</span>
+                    <div>
+                        <h4 class="font-bold text-amber-800 text-sm md:text-base">Tips Orang Tua & Guru (ADL):</h4>
+                        <p class="text-xs md:text-sm text-amber-700 leading-relaxed">
+                            Bacakan cerita di bawah bersama anak secara berulang. Klik tombol suara di setiap langkah untuk mendengarkan panduan suara pelan yang nyaman di telinga anak.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Storybook Utama -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-emerald-100 relative">
+                <!-- Indikator Langkah -->
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-sm font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full" id="step-indicator">Langkah 1 dari 5</span>
+                    <button onclick="suarakanTeks()" class="bg-teal-100 text-teal-800 hover:bg-teal-200 p-3 rounded-full transition-all" title="Dengarkan Suara">
+                        <i class="fa-solid fa-volume-high text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Konten Langkah Dinamis -->
+                <div id="story-slide" class="min-h-[350px] flex flex-col justify-between">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <!-- Sisi Kiri: Visual / Animasi Simulasi (SVG Terbuka Dinamis) -->
+                        <div class="bg-[#e0f2f1] rounded-2xl h-60 md:h-80 flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-teal-300 relative overflow-hidden" id="visual-container">
+                            <!-- Visual diubah secara dinamis melalui JS -->
+                        </div>
+
+                        <!-- Sisi Kanan: Teks Petunjuk Sederhana -->
+                        <div class="space-y-4">
+                            <h3 class="text-2xl md:text-3xl font-bold text-teal-800" id="story-title">Merasakan Perut</h3>
+                            <p class="text-lg md:text-xl text-gray-700 leading-relaxed" id="story-desc">
+                                Perut terasa penuh atau mules? Itu tandanya pipis atau pup ingin keluar. Ayo segera jalan ke kamar mandi!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Navigasi Story -->
+                    <div class="flex justify-between items-center mt-8 pt-4 border-t border-gray-100">
+                        <button onclick="prevStoryStep()" id="btn-prev" class="bg-gray-200 text-gray-700 font-bold px-6 py-3 rounded-full hover:bg-gray-300 text-base flex items-center gap-2 transition-all disabled:opacity-30">
+                            <i class="fa-solid fa-arrow-left"></i> Kembali
+                        </button>
+                        <button onclick="nextStoryStep()" id="btn-next" class="bg-amber-500 text-white font-bold px-8 py-3 rounded-full hover:bg-amber-600 text-base flex items-center gap-2 shadow-md transition-all">
+                            Lanjut <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: GAME INTERAKTIF (URUTAN LANGKAH DENGAN REWARD BARU) -->
+        <div id="tab-games" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-teal-100 text-center">
+                <h2 class="text-2xl md:text-3xl font-bold text-teal-800 mb-2">🧩 Mainkan Urutan Langkah</h2>
+                <p class="text-gray-600 text-base mb-6">Ketuk gambar di bawah secara berurutan sesuai cerita kemandirianmu!</p>
+
+                <!-- CONTAINER SLOT TUJUAN (KERETA LANGKAH) -->
+                <div class="mb-8">
+                    <h3 class="text-sm font-semibold text-teal-700 uppercase tracking-wider mb-3 text-left">Peta Urutan Suksesmu:</h3>
+                    <div class="grid grid-cols-5 gap-2 md:gap-4">
+                        <!-- Slot 1 -->
+                        <div id="slot-0" class="border-2 border-dashed border-gray-300 bg-gray-50 rounded-2xl p-2 h-24 md:h-36 flex flex-col items-center justify-center text-xs text-gray-400 font-bold relative">
+                            <span class="absolute top-1 left-2 text-gray-300">1</span>
+                            <div class="slot-content w-full h-full flex flex-col items-center justify-center">Kosong</div>
+                        </div>
+                        <!-- Slot 2 -->
+                        <div id="slot-1" class="border-2 border-dashed border-gray-300 bg-gray-50 rounded-2xl p-2 h-24 md:h-36 flex flex-col items-center justify-center text-xs text-gray-400 font-bold relative">
+                            <span class="absolute top-1 left-2 text-gray-300">2</span>
+                            <div class="slot-content w-full h-full flex flex-col items-center justify-center">Kosong</div>
+                        </div>
+                        <!-- Slot 3 -->
+                        <div id="slot-2" class="border-2 border-dashed border-gray-300 bg-gray-50 rounded-2xl p-2 h-24 md:h-36 flex flex-col items-center justify-center text-xs text-gray-400 font-bold relative">
+                            <span class="absolute top-1 left-2 text-gray-300">3</span>
+                            <div class="slot-content w-full h-full flex flex-col items-center justify-center">Kosong</div>
+                        </div>
+                        <!-- Slot 4 -->
+                        <div id="slot-3" class="border-2 border-dashed border-gray-300 bg-gray-50 rounded-2xl p-2 h-24 md:h-36 flex flex-col items-center justify-center text-xs text-gray-400 font-bold relative">
+                            <span class="absolute top-1 left-2 text-gray-300">4</span>
+                            <div class="slot-content w-full h-full flex flex-col items-center justify-center">Kosong</div>
+                        </div>
+                        <!-- Slot 5 -->
+                        <div id="slot-4" class="border-2 border-dashed border-gray-300 bg-gray-50 rounded-2xl p-2 h-24 md:h-36 flex flex-col items-center justify-center text-xs text-gray-400 font-bold relative">
+                            <span class="absolute top-1 left-2 text-gray-300">5</span>
+                            <div class="slot-content w-full h-full flex flex-col items-center justify-center">Kosong</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PILIHAN KARTU YANG DI-SHUFFLE -->
+                <div class="border-t border-gray-100 pt-6">
+                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4 text-left">Pilih Gambar Langkah Berikutnya:</h3>
+                    <div id="cards-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                        <!-- Kartu-kartu interaktif di-generate secara acak oleh JS -->
+                    </div>
+                </div>
+
+                <!-- NOTIFIKASI SUKSES SETELAH MENANG -->
+                <div id="game-win-card" class="mt-8 p-8 bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-3xl hidden text-center">
+                    <div class="flex justify-center gap-4 mb-4 items-center">
+                        <!-- Kincir Angin Kertas Cantik Berputar -->
+                        <svg viewBox="0 0 100 100" class="w-16 h-16 pinwheel-spin">
+                            <path d="M50,50 L50,15 L35,32.5 Z" fill="#ff8a80" />
+                            <path d="M50,50 L85,50 L67.5,35 Z" fill="#80d8ff" />
+                            <path d="M50,50 L50,85 L65,67.5 Z" fill="#ffd740" />
+                            <path d="M50,50 L15,50 L32.5,65 Z" fill="#b9f6ca" />
+                            <circle cx="50" cy="50" r="4" fill="#374151" />
+                        </svg>
+                        <span class="text-6xl animate-bounce">😊</span>
+                        <!-- Kincir Angin Kedua -->
+                        <svg viewBox="0 0 100 100" class="w-16 h-16 pinwheel-spin" style="animation-duration: 2.5s;">
+                            <path d="M50,50 L50,15 L35,32.5 Z" fill="#ffd740" />
+                            <path d="M50,50 L85,50 L67.5,35 Z" fill="#b9f6ca" />
+                            <path d="M50,50 L50,85 L65,67.5 Z" fill="#ff8a80" />
+                            <path d="M50,50 L15,50 L32.5,65 Z" fill="#80d8ff" />
+                            <circle cx="50" cy="50" r="4" fill="#374151" />
+                        </svg>
+                    </div>
+                    <h3 class="text-3xl font-bold text-emerald-800">Luar Biasa, Kamu Juara!</h3>
+                    <p class="text-emerald-700 text-lg mb-6">Kamu sudah hafal semua urutan toilet training dengan sangat baik. Ayo jaga kebersihan!</p>
+                    <button onclick="resetSequencingGame()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-full transition-all text-base shadow-md">
+                        🔄 Main Lagi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: FITUR AI DENGAN GEMINI API -->
+        <div id="tab-ai" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-teal-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="text-3xl">✨</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-teal-800">Pusat Bantuan Pintar AI</h2>
+                </div>
+                <p class="text-gray-600 text-sm mb-6">Gunakan kekuatan AI Gemini untuk mempersonalisasi cerita anak Anda atau berkonsultasi mengenai tantangan toilet training khusus.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- PANEL 1: PERSONALISASI CERITA SOSIAL -->
+                    <div class="bg-amber-50 p-6 rounded-2xl border border-amber-200">
+                        <h3 class="text-lg font-bold text-amber-900 mb-2 flex items-center gap-2">
+                            <span>🎭</span> Personalisasikan Cerita Langkah Aktif
+                        </h3>
+                        <p class="text-xs text-amber-800 mb-4">Ubah isi teks cerita aktif pada langkah saat ini dengan menambahkan tokoh favorit/hewan/minat khusus anak Anda agar ia bersemangat!</p>
+                        
+                        <div class="space-y-3">
+                            <label class="block text-xs font-bold text-amber-800 uppercase">Topik Kesukaan Anak Anda:</label>
+                            <input type="text" id="ai-special-interest" placeholder="Contoh: dinosaurus, T-Rex, kucing imut, Tayo" class="w-full px-4 py-2.5 rounded-xl border border-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm">
+                            
+                            <button onclick="generatePersonalizedStory()" id="btn-personalize-story" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                                <span>✨ Personalisasi Cerita Sekarang ✨</span>
+                            </button>
+                        </div>
+                        <div id="story-personalization-status" class="mt-3 text-xs font-semibold text-amber-700 hidden"></div>
+                    </div>
+
+                    <!-- PANEL 2: KONSULTASI ABA UNTUK ORANG TUA/GURU -->
+                    <div class="bg-teal-50 p-6 rounded-2xl border border-teal-200 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-bold text-teal-900 mb-2 flex items-center gap-2">
+                                <span>🧠</span> Konsultasi Hambatan Sensorik ABA
+                            </h3>
+                            <p class="text-xs text-teal-800 mb-4">Tanyakan strategi taktis kepada AI untuk mengatasi kendala emosional atau sensorik khusus yang dihadapi anak Anda saat ini.</p>
+                            
+                            <div class="space-y-3">
+                                <!-- Quick Prompts Buttons -->
+                                <div class="flex flex-wrap gap-2 mb-2">
+                                    <button onclick="setConsultationPrompt('Anak takut dengan suara siraman air flush.')" class="bg-white hover:bg-teal-100 text-teal-800 text-xs py-1.5 px-2.5 rounded-full border border-teal-300 font-semibold transition-all">🎈 Takut Suara Flush</button>
+                                    <button onclick="setConsultationPrompt('Anak menolak melepas popoknya karena cemas.')" class="bg-white hover:bg-teal-100 text-teal-800 text-xs py-1.5 px-2.5 rounded-full border border-teal-300 font-semibold transition-all">🎈 Tolak Lepas Popok</button>
+                                    <button onclick="setConsultationPrompt('Anak takut kulitnya basah atau terkena air dingin.')" class="bg-white hover:bg-teal-100 text-teal-800 text-xs py-1.5 px-2.5 rounded-full border border-teal-300 font-semibold transition-all">🎈 Takut Air Basah</button>
+                                </div>
+                                <textarea id="ai-parent-query" rows="3" placeholder="Atau tuliskan masalah khusus di sini..." class="w-full px-4 py-2.5 rounded-xl border border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm resize-none"></textarea>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="consultAI()" id="btn-consult-ai" class="w-full bg-[#00796b] hover:bg-teal-800 text-white font-bold py-3 px-4 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                                <span>✨ Cari Solusi Pintar AI ✨</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HASIL JAWABAN KONSULTASI -->
+                <div id="ai-response-container" class="mt-6 p-6 bg-slate-50 border border-slate-200 rounded-2xl hidden">
+                    <h4 class="text-md font-bold text-teal-900 mb-3 flex items-center gap-2">
+                        <span>💬</span> Solusi Pintar AI (Ahli Perilaku ABA):
+                    </h4>
+                    <div id="ai-response-text" class="text-sm text-slate-700 space-y-3 leading-relaxed whitespace-pre-line">
+                        <!-- Respons akan dimuat di sini -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER INFORMASI -->
+    <footer class="bg-white border-t border-gray-100 py-4 px-6 text-center text-xs md:text-sm text-gray-500 fixed bottom-0 left-0 right-0 z-20">
+        Dibuat untuk Program Pendidikan ADL Autis - Chusnul Mariyah (NIM 23010330040)
+    </footer>
+
+    <!-- LOGIKA JAVASCRIPT UNTUK INTERAKSI -->
+    <script>
+        // DATA STORYBOOK (Urutan Analisis Tugas Toilet Training dengan Visual Animasi SVG Kustom)
+        const storyData = [
+            {
+                title: "Merasakan Perut",
+                desc: "Perut terasa kencang atau mules? Itu tanda pipis atau pup ingin keluar. Ayo segera jalan ke kamar mandi!",
+                originalDesc: "Perut terasa kencang atau mules? Itu tanda pipis atau pup ingin keluar. Ayo segera jalan ke kamar mandi!",
+                color: "#e0f2f1",
+                narrative: "Perut terasa kencang atau mules? Itu tanda pipis atau pup ingin keluar. Ayo segera jalan ke kamar mandi!",
+                // Animasi kustom 2D anak lucu dengan denyut lembut di perut yang mules
+                renderVisual: function() {
+                    return `
+                        <svg viewBox="0 0 200 200" class="w-full h-full max-h-56 md:max-h-64">
+                            <!-- Background lingkaran lembut -->
+                            <circle cx="100" cy="100" r="85" fill="#b2dfdb" opacity="0.5" />
+                            
+                            <!-- Tubuh Anak -->
+                            <g class="kid-breath">
+                                <!-- Baju -->
+                                <path d="M70,120 L130,120 L125,170 L75,170 Z" fill="#4db6ac" />
+                                
+                                <!-- Kepala -->
+                                <g class="kid-head">
+                                    <circle cx="100" cy="85" r="32" fill="#ffccbc" />
+                                    <!-- Rambut Rambut Lucu -->
+                                    <path d="M68,85 C68,55 132,55 132,85 C120,60 80,60 68,85 Z" fill="#5d4037" />
+                                    <path d="M90,53 L100,45 L105,53 Z" fill="#5d4037" /> <!-- Rambut antena lucu -->
+                                    
+                                    <!-- Mata Lembut/Sedang Mules yang Nyaman di Mata -->
+                                    <path d="M85,85 Q90,82 92,85" stroke="#3e2723" stroke-width="3" fill="none" stroke-linecap="round" />
+                                    <path d="M108,85 Q110,82 115,85" stroke="#3e2723" stroke-width="3" fill="none" stroke-linecap="round" />
+                                    
+                                    <!-- Pipi Merah (Mules Lembut) -->
+                                    <circle cx="78" cy="92" r="6" fill="#ff8a80" opacity="0.6" />
+                                    <circle cx="122" cy="92" r="6" fill="#ff8a80" opacity="0.6" />
+                                    
+                                    <!-- Mulut Wavy Kecil Sedang Mules -->
+                                    <path d="M96,98 Q100,95 104,98" stroke="#3e2723" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                                </g>
+
+                                <!-- Tangan Memegang Perut -->
+                                <path d="M65,130 Q85,145 95,145" stroke="#ffccbc" stroke-width="8" stroke-linecap="round" fill="none" />
+                                <path d="M135,130 Q115,145 105,145" stroke="#ffccbc" stroke-width="8" stroke-linecap="round" fill="none" />
+
+                                <!-- Animasi Denyut Mules Lembut di Perut -->
+                                <circle cx="100" cy="145" r="16" fill="#ffd54f" class="tummy-pulse" />
+                                <circle cx="100" cy="145" r="10" fill="#ffb300" class="tummy-pulse" style="animation-delay: 0.5s;" />
+                                <text x="100" y="149" font-family="'Lexend', sans-serif" font-size="12" fill="#5d4037" font-weight="bold" text-anchor="middle" opacity="0.7">🌀</text>
+                            </g>
+                        </svg>
+                    `;
+                }
+            },
+            {
+                title: "Membuka Pintu",
+                desc: "Pegang gagang pintu, dorong perlahan. Kamar mandi sekarang terbuka lebar dan siap kita gunakan.",
+                originalDesc: "Pegang gagang pintu, dorong perlahan. Kamar mandi sekarang terbuka lebar dan siap kita gunakan.",
+                color: "#e0f7fa",
+                narrative: "Pegang gagang pintu, dorong perlahan. Kamar mandi sekarang terbuka lebar dan siap kita gunakan.",
+                renderVisual: function() {
+                    return `
+                        <svg viewBox="0 0 200 200" class="w-full h-full max-h-56 md:max-h-64">
+                            <!-- Background lingkaran lembut -->
+                            <circle cx="100" cy="100" r="85" fill="#b2dfdb" opacity="0.5" />
+                            <!-- Kusen Pintu Kayu -->
+                            <rect x="50" y="35" width="100" height="130" rx="4" fill="#a1887f" />
+                            <!-- Bagian Dalam Toilet yang Terlihat Bersih -->
+                            <rect x="56" y="41" width="88" height="124" rx="2" fill="#e0f2f1" />
+                            
+                            <!-- Toilet Mini di Dalam Kamar Mandi -->
+                            <rect x="85" y="110" width="30" height="30" rx="6" fill="#ffffff" stroke="#cfd8dc" stroke-width="2" />
+                            <rect x="80" y="103" width="40" height="8" rx="4" fill="#eceff1" />
+                            
+                            <!-- Daun Pintu yang Terbuka Lebar ke Kiri -->
+                            <path d="M50,35 L95,40 L95,160 L50,165 Z" fill="#4dd6c8" stroke="#00796b" stroke-width="3" />
+                            <!-- Gagang Pintu Bulat Emas -->
+                            <circle cx="85" cy="100" r="6" fill="#ffd54f" />
+                            <path d="M85,100 L91,100" stroke="#ffd54f" stroke-width="3" stroke-linecap="round" />
+                            
+                            <!-- Panah Welcoming Hijau Menunjuk ke Dalam -->
+                            <g class="tummy-pulse">
+                                <path d="M110,100 L135,100 M125,92 L135,100 L125,108" stroke="#00796b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                            </g>
+                        </svg>
+                    `;
+                }
+            },
+            {
+                title: "Lepas Popok & Celana",
+                desc: "Buka celana luarmu ke bawah. Tarik perekat popok sebelah kiri dan kanan, lalu buang ke tong sampah dengan rapi.",
+                originalDesc: "Buka celana luarmu ke bawah. Tarik perekat popok sebelah kiri dan kanan, lalu buang ke tong sampah dengan rapi.",
+                color: "#ffecb3",
+                narrative: "Buka celana luarmu ke bawah. Tarik perekat popok sebelah kiri dan kanan, lalu buang ke tong sampah.",
+                renderVisual: function() {
+                    return `
+                        <svg viewBox="0 0 200 200" class="w-full h-full max-h-56 md:max-h-64">
+                            <circle cx="100" cy="100" r="85" fill="#ffe082" opacity="0.4" />
+                            
+                            <!-- Celana Popok Lucu -->
+                            <g class="kid-breath">
+                                <path d="M60,65 L140,65 C140,65 145,115 120,120 C110,122 100,110 100,110 C100,110 90,122 80,120 C55,115 60,65 60,65 Z" fill="#ffffff" stroke="#b0bec5" stroke-width="3" />
+                                <!-- Karet Pinggang Elastis -->
+                                <rect x="60" y="65" width="80" height="8" fill="#cfd8dc" />
+                                
+                                <!-- Pita Perekat Kiri & Kanan Terbuka -->
+                                <rect x="52" y="78" width="16" height="12" rx="2" fill="#ffb74d" stroke="#f57c00" stroke-width="1.5" />
+                                <rect x="132" y="78" width="16" height="12" rx="2" fill="#ffb74d" stroke="#f57c00" stroke-width="1.5" />
+                                
+                                <!-- Simbol panah ke bawah lembut (Melambangkan dibuka) -->
+                                <path d="M100,75 L100,95 M93,88 L100,95 L107,88" stroke="#ffb74d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" class="tummy-pulse" />
+                            </g>
+                        </svg>
+                    `;
+                }
+            },
+            {
+                title: "Duduk dan Menunggu",
+                desc: "Duduklah dengan tenang di atas kloset. Posisikan kakimu dengan nyaman di atas pijakan kayu. Tarik napas, rileks.",
+                originalDesc: "Duduklah dengan tenang di atas kloset. Posisikan kakimu dengan nyaman di atas pijakan kayu. Tarik napas, rileks.",
+                color: "#e8f5e9",
+                narrative: "Duduklah dengan tenang di atas kloset. Posisikan kakimu dengan nyaman di atas pijakan kayu. Tarik napas, rileks.",
+                renderVisual: function() {
+                    return `
+                        <svg viewBox="0 0 200 200" class="w-full h-full max-h-56 md:max-h-64">
+                            <circle cx="100" cy="100" r="85" fill="#c8e6c9" opacity="0.5" />
+                            
+                            <!-- Toilet Seat Sederhana -->
+                            <rect x="75" y="125" width="50" height="40" rx="10" fill="#ffffff" stroke="#cfd8dc" stroke-width="3" />
+                            <rect x="70" y="115" width="60" height="12" rx="6" fill="#eceff1" stroke="#b0bec5" stroke-width="2" />
+                            
+                            <!-- Anak Duduk Santai -->
+                            <g class="kid-breath">
+                                <circle cx="100" cy="75" r="24" fill="#ffccbc" />
+                                <!-- Rambut -->
+                                <path d="M76,75 C76,52 124,52 124,75 C115,55 85,55 76,75 Z" fill="#5d4037" />
+                                
+                                <!-- Mata Terpejam Nyaman/Tersenyum -->
+                                <path d="M88,75 Q92,79 94,75" stroke="#3e2723" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                                <path d="M106,75 Q110,79 112,75" stroke="#3e2723" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                                
+                                <!-- Senyum Ramah -->
+                                <path d="M96,85 Q100,89 104,85" stroke="#3e2723" stroke-width="2" fill="none" stroke-linecap="round" />
+                                
+                                <!-- Tubuh baju hijau santai -->
+                                <path d="M80,102 L120,102 L115,120 L85,120 Z" fill="#81c784" />
+                            </g>
+                        </svg>
+                    `;
+                }
+            },
+            {
+                title: "Siram & Cuci Tangan",
+                desc: "Gunakan air bersih untuk bercebok dengan tangan kiri. Tekan flush untuk menyiram, lalu cuci tanganmu pakai sabun.",
+                originalDesc: "Gunakan air bersih untuk bercebok dengan tangan kiri. Tekan flush untuk menyiram, lalu cuci tanganmu pakai sabun.",
+                color: "#e1f5fe",
+                narrative: "Gunakan air bersih untuk bercebok dengan tangan kiri. Tekan flush untuk menyiram, lalu cuci tanganmu pakai sabun.",
+                renderVisual: function() {
+                    return `
+                        <svg viewBox="0 0 200 200" class="w-full h-full max-h-56 md:max-h-64">
+                            <circle cx="100" cy="100" r="85" fill="#b3e5fc" opacity="0.5" />
+                            
+                            <!-- Wastafel Air & Kran -->
+                            <path d="M60,140 L140,140 C140,140 135,175 100,175 C65,175 60,140 60,140 Z" fill="#ffffff" stroke="#b0bec5" stroke-width="3" />
+                            <path d="M100,105 L100,135" stroke="#cfd8dc" stroke-width="8" stroke-linecap="round" />
+                            <path d="M100,105 L88,112" stroke="#cfd8dc" stroke-width="6" stroke-linecap="round" />
+                            
+                            <!-- Pancuran Air Lembut -->
+                            <path d="M92,118 Q85,135 85,150" stroke="#29b6f6" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8" />
+                            <path d="M96,118 Q100,138 100,150" stroke="#29b6f6" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8" />
+                            
+                            <!-- Gelembung Sabun Lucu Melayang -->
+                            <circle cx="65" cy="110" r="8" fill="#e1f5fe" stroke="#0288d1" stroke-width="1.5" class="bubble-1" />
+                            <circle cx="135" cy="115" r="10" fill="#e1f5fe" stroke="#0288d1" stroke-width="1.5" class="bubble-2" />
+                            <circle cx="120" cy="95" r="6" fill="#e1f5fe" stroke="#0288d1" stroke-width="1.5" class="bubble-3" />
+                        </svg>
+                    `;
+                }
+            }
+        ];
+
+        let currentStoryStep = 0;
+        let audioCtx = null;
+
+        // Variabel penampung state game sequencing
+        let currentExpectedStep = 0;
+        let shuffledIndexes = [];
+
+        // Fungsi inisialisasi AudioContext secara aman setelah interaksi pengguna
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // SINTESIS EFEK SUARA SUKSES MENGGUNAKAN WEB AUDIO API
+        function playSynthesizedSuccess() {
+            try {
+                initAudioContext();
+                const now = audioCtx.currentTime;
+                
+                // Urutan nada ceria menaik (Arpeggio): C5 -> E5 -> G5 -> C6
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, index) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'triangle'; // Suara lembut ramah sensorik anak
+                    osc.frequency.setValueAtTime(freq, now + index * 0.08);
+                    
+                    gain.gain.setValueAtTime(0.12, now + index * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.08 + 0.35);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(now + index * 0.08);
+                    osc.stop(now + index * 0.08 + 0.4);
+                });
+            } catch (e) {
+                console.warn("Gagal memainkan efek suara sukses:", e);
+            }
+        }
+
+        // SINTESIS EFEK SUARA SALAH (LOW SENSORY / LEMBUT)
+        function playSynthesizedError() {
+            try {
+                initAudioContext();
+                const now = audioCtx.currentTime;
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'sine'; // Suara sine gelombang murni sangat ramah sensorik
+                osc.frequency.setValueAtTime(180, now); // Frekuensi rendah hangat
+                
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } catch (e) {
+                console.warn("Gagal memainkan efek suara error:", e);
+            }
+        }
+
+        // Inisialisasi slide pertama saat web dibuka
+        window.onload = function() {
+            renderStoryStep();
+            resetSequencingGame();
+        };
+
+        // GANTI TAB (Cerita vs Game vs AI)
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-800', 'shadow-inner');
+            });
+            document.getElementById('btn-' + tabName).classList.add('bg-teal-800', 'shadow-inner');
+
+            if (tabName === 'games') {
+                resetSequencingGame();
+            }
+        }
+
+        // KONTROL STORYBOOK
+        function renderStoryStep() {
+            const step = storyData[currentStoryStep];
+            
+            // Render Visual Simulasinya dari Fungsi renderVisual
+            const visualContainer = document.getElementById('visual-container');
+            visualContainer.style.backgroundColor = step.color;
+            visualContainer.innerHTML = step.renderVisual();
+
+            // Render Teks
+            document.getElementById('story-title').innerText = step.title;
+            document.getElementById('story-desc').innerText = step.desc;
+            document.getElementById('step-indicator').innerText = `Langkah ${currentStoryStep + 1} dari ${storyData.length}`;
+
+            // Validasi Tombol Kembali & Lanjut
+            document.getElementById('btn-prev').disabled = currentStoryStep === 0;
+            if (currentStoryStep === storyData.length - 1) {
+                document.getElementById('btn-next').innerHTML = `Bermain Game <i class="fa-solid fa-gamepad"></i>`;
+                document.getElementById('btn-next').className = "bg-emerald-600 text-white font-bold px-8 py-3 rounded-full hover:bg-emerald-700 text-base flex items-center gap-2 shadow-md transition-all";
+            } else {
+                document.getElementById('btn-next').innerHTML = `Lanjut <i class="fa-solid fa-arrow-right"></i>`;
+                document.getElementById('btn-next').className = "bg-amber-500 text-white font-bold px-8 py-3 rounded-full hover:bg-amber-600 text-base flex items-center gap-2 shadow-md transition-all";
+            }
+        }
+
+        function nextStoryStep() {
+            if (currentStoryStep < storyData.length - 1) {
+                currentStoryStep++;
+                renderStoryStep();
+                suarakanTeks();
+            } else {
+                // Jika sudah langkah terakhir, langsung arahkan ke Game
+                switchTab('games');
+            }
+        }
+
+        function prevStoryStep() {
+            if (currentStoryStep > 0) {
+                currentStoryStep--;
+                renderStoryStep();
+                suarakanTeks();
+            }
+        }
+
+        // VOICE PEMBACA (Speech Synthesis ramah anak dengan durasi sedikit pelan)
+        function suarakanTeks() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                
+                const step = storyData[currentStoryStep];
+                const utterance = new SpeechSynthesisUtterance(step.narrative);
+                utterance.lang = 'id-ID'; 
+                utterance.pitch = 1.25; // Nada ramah anak
+                utterance.rate = 0.65;  // Diatur sedikit pelan agar sangat nyaman diproses anak
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ================= LOGIKA UTAMA GAME URUTAN LANGKAH =================
+
+        // Fungsi Reset & Pengacakan Game
+        function resetSequencingGame() {
+            currentExpectedStep = 0;
+            document.getElementById('game-win-card').classList.add('hidden');
+            document.getElementById('reward-overlay').classList.add('hidden');
+            document.getElementById('reward-overlay').innerHTML = '';
+
+            // Reset tampilan 5 slot kosong tujuan
+            for (let i = 0; i < 5; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                slot.className = "border-2 border-dashed border-gray-300 bg-gray-50 rounded-2xl p-2 h-24 md:h-36 flex flex-col items-center justify-center text-xs text-gray-400 font-bold relative";
+                slot.querySelector('.slot-content').innerHTML = "Kosong";
+            }
+
+            // Acak indeks langkah (0 sampai 4)
+            shuffledIndexes = [0, 1, 2, 3, 4];
+            for (let i = shuffledIndexes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledIndexes[i], shuffledIndexes[j]] = [shuffledIndexes[j], shuffledIndexes[i]];
+            }
+
+            renderGameCards();
+        }
+
+        // Menampilkan kartu-kartu acak di area pilihan
+        function renderGameCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = '';
+
+            shuffledIndexes.forEach(index => {
+                const step = storyData[index];
+                
+                const card = document.createElement('div');
+                card.id = `game-card-${index}`;
+                card.className = "bg-white hover:bg-teal-50 border-4 border-teal-100 rounded-2xl p-3 cursor-pointer transition-all transform hover:-translate-y-1 flex flex-col items-center justify-between text-center min-h-[160px] md:min-h-[220px]";
+                card.setAttribute('onclick', `clickGameCard(${index}, this)`);
+
+                // Isi dalam kartu: Visual SVG diperkecil + teks nama langkah
+                card.innerHTML = `
+                    <div class="w-full h-24 md:h-32 flex items-center justify-center">
+                        ${step.renderVisual()}
+                    </div>
+                    <span class="font-bold text-teal-900 text-sm md:text-base mt-2">${step.title}</span>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // Deteksi Klik pada Kartu
+        function clickGameCard(index, cardElement) {
+            if (index === currentExpectedStep) {
+                // Jawaban Benar!
+                playSuccessFeedbackEffect();
+                
+                // Pindahkan visual ke slot tujuan
+                const targetSlot = document.getElementById(`slot-${currentExpectedStep}`);
+                targetSlot.className = "border-4 border-emerald-400 bg-emerald-50 rounded-2xl p-2 h-24 md:h-36 flex flex-col items-center justify-center text-xs text-emerald-800 font-bold relative transition-all";
+                
+                const step = storyData[index];
+                targetSlot.querySelector('.slot-content').innerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center">
+                        <div class="w-full h-12 md:h-20 flex items-center justify-center">${step.renderVisual()}</div>
+                        <span class="text-[10px] md:text-xs font-bold leading-tight mt-1 text-center">${step.title}</span>
+                    </div>
+                `;
+
+                // Sembunyikan kartu asal yang sudah dipasang
+                cardElement.classList.add('opacity-0', 'pointer-events-none');
+
+                currentExpectedStep++;
+
+                // Jika semua langkah (5 langkah) sudah benar
+                if (currentExpectedStep === 5) {
+                    setTimeout(() => {
+                        document.getElementById('game-win-card').classList.remove('hidden');
+                        document.getElementById('cards-container').innerHTML = ''; 
+                        playFinalCelebrateReward(); // Luncurkan selebrasi puncak kincir angin + balon + emoji
+                    }, 500);
+                }
+            } else {
+                // Jawaban Salah: Berikan visual shake & highlight merah lembut (Low sensory feedback)
+                playSynthesizedError();
+                cardElement.classList.add('border-red-400', 'error-shake');
+                
+                setTimeout(() => {
+                    cardElement.classList.remove('border-red-400', 'error-shake');
+                }, 400);
+            }
+        }
+
+        // Efek Suara Sukses per Langkah
+        function playSuccessFeedbackEffect() {
+            playSynthesizedSuccess();
+            const overlay = document.getElementById('reward-overlay');
+            overlay.classList.remove('hidden');
+            
+            // Generasi 5 balon kecil acak melayang
+            const colors = ['#81c784', '#64b5f6', '#ffd54f', '#ff8a80', '#ba68c8'];
+            for (let i = 0; i < 5; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                balloon.style.left = `${10 + Math.random() * 80}vw`;
+                balloon.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                balloon.style.animationDelay = `${i * 0.2}s`;
+                overlay.appendChild(balloon);
+            }
+        }
+
+        // ================= SELEBRASI PUNCAK (WINNING REWARD) =================
+        function playFinalCelebrateReward() {
+            playSynthesizedSuccess();
+            // Berikan nada penutup pemenang yang meriah
+            setTimeout(playSynthesizedSuccess, 200);
+            setTimeout(playSynthesizedSuccess, 400);
+
+            const overlay = document.getElementById('reward-overlay');
+            overlay.classList.remove('hidden');
+            overlay.innerHTML = ''; // bersihkan konten lama
+
+            const colors = ['#ff8a80', '#80d8ff', '#ffd740', '#b9f6ca', '#f8bbd0', '#e1bee7'];
+            const emojis = ['😊', '😄', '🌟', '👍', '❤️'];
+
+            // 1. Luncurkan Balon Udara Cantik
+            for (let i = 0; i < 12; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'reward-element';
+                balloon.style.left = `${5 + Math.random() * 90}vw`;
+                balloon.style.animationDelay = `${Math.random() * 2}s`;
+                balloon.style.animationDuration = `${4 + Math.random() * 3}s`;
+                
+                // Membuat balon menggunakan SVG inline
+                balloon.innerHTML = `
+                    <svg width="60" height="90" viewBox="0 0 60 90">
+                        <ellipse cx="30" cy="35" rx="25" ry="30" fill="${colors[Math.floor(Math.random() * colors.length)]}" />
+                        <polygon points="30,65 26,72 34,72" fill="#757575" />
+                        <line x1="30" y1="72" x2="30" y2="90" stroke="#757575" stroke-width="2" />
+                    </svg>
+                `;
+                overlay.appendChild(balloon);
+            }
+
+            // 2. Luncurkan Emoji Senyum (😊) & Bintang Terbang Ceria
+            for (let i = 0; i < 15; i++) {
+                const emojiElement = document.createElement('div');
+                emojiElement.className = 'reward-element text-5xl md:text-6xl flex items-center justify-center';
+                emojiElement.style.left = `${5 + Math.random() * 90}vw`;
+                emojiElement.style.animationDelay = `${Math.random() * 2.5}s`;
+                emojiElement.style.animationDuration = `${5 + Math.random() * 3}s`;
+                emojiElement.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                overlay.appendChild(emojiElement);
+            }
+
+            // 3. Luncurkan Kincir Angin Kertas Cantik Berputar Melayang ke Atas
+            for (let i = 0; i < 10; i++) {
+                const pinwheel = document.createElement('div');
+                pinwheel.className = 'reward-element';
+                pinwheel.style.left = `${10 + Math.random() * 80}vw`;
+                pinwheel.style.animationDelay = `${Math.random() * 2}s`;
+                pinwheel.style.animationDuration = `${6 + Math.random() * 4}s`;
+
+                // Struktur SVG Kincir Angin Kertas Cantik
+                pinwheel.innerHTML = `
+                    <div class="flex flex-col items-center">
+                        <svg viewBox="0 0 100 100" class="w-16 h-16 pinwheel-spin" style="animation-duration: ${1.5 + Math.random() * 2}s;">
+                            <path d="M50,50 L50,15 L35,32.5 Z" fill="${colors[Math.floor(Math.random() * colors.length)]}" />
+                            <path d="M50,50 L85,50 L67.5,35 Z" fill="${colors[Math.floor(Math.random() * colors.length)]}" />
+                            <path d="M50,50 L50,85 L65,67.5 Z" fill="${colors[Math.floor(Math.random() * colors.length)]}" />
+                            <path d="M50,50 L15,50 L32.5,65 Z" fill="${colors[Math.floor(Math.random() * colors.length)]}" />
+                            <circle cx="50" cy="50" r="4" fill="#374151" />
+                        </svg>
+                        <!-- Tangkai Kincir Angin -->
+                        <rect x="7" y="0" width="3" height="35" fill="#a1887f" class="transform -translate-y-2" style="width: 3px; height: 35px;" />
+                    </div>
+                `;
+                overlay.appendChild(pinwheel);
+            }
+        }
+
+        // ================= INTEGRASI GEMINI API LLM =================
+
+        // Exponential Backoff Fetch
+        async function callGeminiWithBackoff(payload) {
+            const apiKey = ""; // API Key disediakan di runtime
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            let delay = 1000;
+            
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        return await response.json();
+                    }
+                } catch (error) {
+                    // Sesuai panduan: tidak boleh melakukan log retry ke konsol
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+            throw new Error("Gagal terhubung dengan layanan AI setelah beberapa kali percobaan. Silakan periksa koneksi internet Anda.");
+        }
+
+        // 1. Integrasi Personalisasi Cerita Sosial
+        async function generatePersonalizedStory() {
+            const interestInput = document.getElementById('ai-special-interest').value.trim();
+            const statusDiv = document.getElementById('story-personalization-status');
+            const button = document.getElementById('btn-personalize-story');
+            
+            if (!interestInput) {
+                statusDiv.innerText = "Masukkan topik kesukaan anak terlebih dahulu (misal: Kereta Api).";
+                statusDiv.classList.remove('hidden');
+                return;
+            }
+
+            statusDiv.innerText = "Menghubungi AI untuk mempersonalisasi cerita...";
+            statusDiv.classList.remove('hidden');
+            button.disabled = true;
+
+            const activeStep = storyData[currentStoryStep];
+            const systemPrompt = "Anda adalah seorang terapis perilaku anak autis (ABA) dan penulis cerita sosial khusus anak Fase A. Tugas Anda adalah menulis ulang isi cerita toilet training singkat berikut agar memasukkan benda, karakter, atau minat khusus kesukaan anak dengan sangat ramah, sederhana, dan konkret untuk meningkatkan motivasi intrinsiknya. Jaga panjang cerita tetap maksimal 2-3 kalimat pendek agar mudah dipahami. Jangan berikan teks pembuka atau penutup lain, cukup hasil revisinya saja dalam bahasa Indonesia.";
+            const userPrompt = `Minat khusus kesukaan anak: "${interestInput}".\nLangkah saat ini: "${activeStep.title}".\nIsi cerita asli: "${activeStep.originalDesc}".\n\nTulis ulang isi cerita ini dengan memasukkan minat anak tersebut secara organik.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const result = await callGeminiWithBackoff(payload);
+                const textResult = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (textResult) {
+                    // Update story data dynamically!
+                    activeStep.desc = textResult.trim();
+                    activeStep.narrative = textResult.trim(); // untuk dibacakan suara
+                    
+                    statusDiv.innerHTML = `🎉 Berhasil! Langkah <b>"${activeStep.title}"</b> kini dipersonalisasi dengan tema <b>"${interestInput}"</b>! Buka tab 📖 Cerita untuk melihat hasilnya.`;
+                    playSuccessFeedbackEffect();
+                    renderStoryStep(); // update UI storybook jika sedang dibuka
+                } else {
+                    statusDiv.innerText = "Gagal memproses cerita baru. Silakan coba lagi.";
+                }
+            } catch (error) {
+                statusDiv.innerText = error.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // 2. Integrasi Konsultasi ABA untuk Orang Tua / Guru
+        function setConsultationPrompt(text) {
+            document.getElementById('ai-parent-query').value = text;
+        }
+
+        async function consultAI() {
+            const query = document.getElementById('ai-parent-query').value.trim();
+            const container = document.getElementById('ai-response-container');
+            const responseText = document.getElementById('ai-response-text');
+            const button = document.getElementById('btn-consult-ai');
+
+            if (!query) {
+                responseText.innerHTML = "Silakan pilih tombol pintas di atas atau ketik keluhan Anda terlebih dahulu.";
+                container.classList.remove('hidden');
+                return;
+            }
+
+            responseText.innerHTML = "<div class='flex items-center gap-2'><i class='fa-solid fa-spinner animate-spin'></i> AI sedang memikirkan strategi terbaik...</div>";
+            container.classList.remove('hidden');
+            button.disabled = true;
+
+            const systemPrompt = "Anda adalah seorang psikolog klinis anak dan terapis perilaku senior berspesialisasi dalam terapi ABA (Applied Behavior Analysis) dan penanganan anak dengan gangguan spektrum autisme (ASD). Berikan solusi dan strategi praktis, ramah sensorik (low-sensory strategies), bertahap, dan menenangkan dalam bahasa Indonesia untuk mengatasi tantangan toilet training (Fase A) anak berdasarkan keluhan pengguna. Gunakan format poin-poin yang mudah dipahami oleh orang tua yang sedang lelah.";
+            const userPrompt = `Keluhan/Pertanyaan: "${query}"`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const result = await callGeminiWithBackoff(payload);
+                const textResult = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (textResult) {
+                    responseText.innerHTML = textResult;
+                    playSuccessFeedbackEffect();
+                } else {
+                    responseText.innerHTML = "Maaf, asisten AI gagal menghasilkan saran saat ini. Silakan coba kembali.";
+                }
+            } catch (error) {
+                responseText.innerHTML = `<span class='text-red-600'>${error.message}</span>`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
